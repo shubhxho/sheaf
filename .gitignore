@@ -1,0 +1,5 @@
+/sheaf
+/bin/
+*.db
+!testdata/*.db
+/screenshots-raw/
