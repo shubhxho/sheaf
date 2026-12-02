@@ -164,10 +164,10 @@ SHEAF_PTY_POSTGRES=postgres://… make pty   # also edits enum and jsonb columns
 ## Known rough edges
 
 - MySQL support is covered by the shared test suite but has had less hands-on use than SQLite and Postgres.
-- Postgres row counts in the sidebar are planner estimates (shown with `~`), and are empty until the table has been analysed.
+- Postgres row counts in the sidebar are planner estimates (shown with `~`) and can be blank for a table that has never been analysed.
 - Editing is cell-by-cell; there is no bulk update or paste of many rows.
 - The SQL tab is a plain editor: no completion yet.
-- Composite and non-unique "keys" are treated conservatively: tables without a usable primary key are read-only.
+- Tables without a primary key are read-only in the grid (use the SQL tab for those).
 
 ## License
 

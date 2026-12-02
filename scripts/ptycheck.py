@@ -65,7 +65,7 @@ check("status line shows driver", t.has("sqlite"), t)
 t.send("/")
 type_(t, "orders")
 t.send("enter")
-check("opens orders from the sidebar search", t.wait_for("placed_at") and t.has("shipped_at"), t)
+check("opens orders from the sidebar search", t.wait_for("placed_at") and t.has("of 4,000 rows"), t)
 t.send("l", "l")
 shot(t, "01-browse")
 
