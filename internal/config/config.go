@@ -160,6 +160,9 @@ func (h *History) Add(q string) {
 	if len(h.Items) > historyMax {
 		h.Items = h.Items[len(h.Items)-historyMax:]
 	}
+	if h.path == "" {
+		return // in-memory history (tests, embedding)
+	}
 	_ = os.MkdirAll(filepath.Dir(h.path), 0o700)
 	f, err := os.OpenFile(h.path+".tmp", os.O_CREATE|os.O_TRUNC|os.O_WRONLY, 0o600)
 	if err != nil {
