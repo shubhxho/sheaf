@@ -102,6 +102,26 @@ check("follow foreign key to categories", t.wait_for("categories") and t.has("sl
 t.send("[")
 check("go back", t.has("sku"), t)
 
+print("== mouse and export")
+t.send("g", "g")
+t.send("\x1b[<65;60;12M", "\x1b[<65;60;12M", "\x1b[<65;60;12M")  # wheel down x3
+import re
+def cursor_row():
+    m = re.search(r"row (\d+)/", t.text())
+    return int(m.group(1)) if m else -1
+check("mouse wheel scrolls the grid", cursor_row() > 1, t)
+wheeled = cursor_row()
+t.send("\x1b[<0;60;14M", "\x1b[<0;60;14m")  # left click
+check("mouse click moves the cursor to the clicked row", cursor_row() == 8, t)
+out_csv = os.path.join(home, "products.csv")
+t.send(":")
+type_(t, "export csv " + out_csv)
+t.send("enter")
+t.pump(0.8)
+lines = open(out_csv).read().splitlines() if os.path.exists(out_csv) else []
+check("export writes every row as CSV", len(lines) == 121 and lines[0].startswith("id,category_id,name"), t)
+t.send("g", "g")
+
 print("== editing is staged, then committed")
 t.send("0")
 t.send("l", "l")  # name column
