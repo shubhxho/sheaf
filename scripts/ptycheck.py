@@ -207,6 +207,32 @@ t.send("y")
 check("y quits", t.wait_exit() is not None, t)
 t.kill()
 
+print("== saved connections and the picker")
+import subprocess
+demo_db = dbpath
+cenv = dict(os.environ, **env)
+out = subprocess.run([BIN, "conn", "add", "shop", "sqlite://" + demo_db], env=cenv, capture_output=True, text=True)
+check("conn add saves a connection", out.returncode == 0 and "saved" in out.stdout, None)
+out = subprocess.run([BIN, "conn", "add", "pg", "postgres://me:hunter2@127.0.0.1:1/app", "--read-only"], env=cenv, capture_output=True, text=True)
+out = subprocess.run([BIN, "conn", "ls"], env=cenv, capture_output=True, text=True)
+check("conn ls lists them and hides passwords", "shop" in out.stdout and "pg" in out.stdout and "hunter2" not in out.stdout, None)
+cfgfile = os.path.join(home, "config", "sheaf", "config.toml")
+check("config file is private (0600)", oct(os.stat(cfgfile).st_mode & 0o777) == "0o600", None)
+t = start()
+check("picker lists saved connections", t.has("shop") and t.has("pg"), t)
+shot(t, "00-picker")
+t.send("j")  # "pg" sorts first and points at an unreachable host; pick "shop"
+t.send("enter")
+check("enter on a saved connection opens it", t.wait_for("customers"), t)
+t.send("q")
+t.wait_exit()
+t.kill()
+out = subprocess.run([BIN, "conn", "rm", "pg"], env=cenv, capture_output=True, text=True)
+out = subprocess.run([BIN, "conn", "ls"], env=cenv, capture_output=True, text=True)
+check("conn rm removes it", "pg " not in out.stdout and "shop" in out.stdout, None)
+out = subprocess.run([BIN, "nope.db"], env=cenv, capture_output=True, text=True)
+check("missing sqlite file is a clear error", out.returncode != 0 and "no such file" in out.stderr, None)
+
 pg = os.environ.get("SHEAF_PTY_POSTGRES")
 if pg:
     import subprocess

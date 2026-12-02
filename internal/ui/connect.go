@@ -119,9 +119,9 @@ func (m *Model) connectView() string {
 				ro = " " + st.pillRO.Render("RO")
 			}
 			if i == cs.cursor && !cs.typing {
-				lines = append(lines, st.sideItemCursor.Render(" ▸ "+label+" "+fit(dsn, w-28))+ro)
+				lines = append(lines, st.sideItemCursor.Render(" ▸ "+label+" "+fit(dsn, w-32))+ro)
 			} else {
-				lines = append(lines, "   "+st.sideItem.Render(label)+" "+st.modalDim.Render(fit(dsn, w-28))+ro)
+				lines = append(lines, "   "+st.sideItem.Render(label)+" "+st.modalDim.Render(fit(dsn, w-32))+ro)
 			}
 		}
 		lines = append(lines, "")
