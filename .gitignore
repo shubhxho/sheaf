@@ -3,3 +3,5 @@
 *.db
 !testdata/*.db
 /screenshots-raw/
+__pycache__/
+.tmp
