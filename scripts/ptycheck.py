@@ -62,6 +62,11 @@ check("sidebar lists tables", t.has("customers") and t.has("order_items") and t.
 check("sidebar shows row counts", t.has("50k") and t.has("4,000"), t)
 check("opens first table on start", t.has("categories") and t.has("Keyboards"), t)
 check("status line shows driver", t.has("sqlite"), t)
+t.send("/")
+type_(t, "orders")
+t.send("enter")
+check("opens orders from the sidebar search", t.wait_for("placed_at") and t.has("shipped_at"), t)
+t.send("l", "l")
 shot(t, "01-browse")
 
 # open products via sidebar search
@@ -233,15 +238,16 @@ demo_db = dbpath
 cenv = dict(os.environ, **env)
 out = subprocess.run([BIN, "conn", "add", "shop", "sqlite://" + demo_db], env=cenv, capture_output=True, text=True)
 check("conn add saves a connection", out.returncode == 0 and "saved" in out.stdout, None)
-out = subprocess.run([BIN, "conn", "add", "pg", "postgres://me:hunter2@127.0.0.1:1/app", "--read-only"], env=cenv, capture_output=True, text=True)
+out = subprocess.run([BIN, "conn", "add", "pg", "postgres://me:hunter2@db.internal:5432/app", "--read-only"], env=cenv, capture_output=True, text=True)
+subprocess.run([BIN, "conn", "add", "analytics", "mysql://reader:s3cret@10.0.0.7:3306/events"], env=cenv, capture_output=True, text=True)
 out = subprocess.run([BIN, "conn", "ls"], env=cenv, capture_output=True, text=True)
-check("conn ls lists them and hides passwords", "shop" in out.stdout and "pg" in out.stdout and "hunter2" not in out.stdout, None)
+check("conn ls lists them and hides passwords", "shop" in out.stdout and "pg" in out.stdout and "hunter2" not in out.stdout and "s3cret" not in out.stdout, None)
 cfgfile = os.path.join(home, "config", "sheaf", "config.toml")
 check("config file is private (0600)", oct(os.stat(cfgfile).st_mode & 0o777) == "0o600", None)
 t = start()
-check("picker lists saved connections", t.has("shop") and t.has("pg"), t)
+check("picker lists saved connections", t.has("shop") and t.has("pg") and t.has("analytics"), t)
 shot(t, "00-picker")
-t.send("j")  # "pg" sorts first and points at an unreachable host; pick "shop"
+t.send("j", "j")  # alphabetical: analytics, pg, shop. The first two point at hosts that do not exist
 t.send("enter")
 check("enter on a saved connection opens it", t.wait_for("customers"), t)
 t.send("q")
