@@ -25,12 +25,12 @@ type detailField struct {
 }
 
 type detailState struct {
-	title  string
-	fields []detailField
-	cursor int
-	offset int
+	title   string
+	fields  []detailField
+	cursor  int
+	offset  int
 	fromSQL bool
-	row    int
+	row     int
 }
 
 func (m *Model) openDetail() tea.Cmd {
@@ -464,6 +464,7 @@ var helpSections = []struct {
 		{"ctrl+r  F5", "run (all statements; last result shown)"},
 		{"ctrl+p  ctrl+n", "previous / next query from history"},
 		{"ctrl+f", "search history"},
+		{"ctrl+l", "clear the editor"},
 		{"esc  i", "leave / re-enter the editor"},
 	}},
 	{"Commands", [][2]string{

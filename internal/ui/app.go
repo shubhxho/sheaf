@@ -620,7 +620,7 @@ func (m *Model) chipBar(w int) string {
 	}
 	var chips []string
 	for _, f := range b.filters {
-		chips = append(chips, m.st.chip.Render("⏷ "+f.String()))
+		chips = append(chips, m.st.chip.Render("▾ "+f.String()))
 	}
 	for _, s := range b.sort {
 		arrow := "▲"

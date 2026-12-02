@@ -62,7 +62,9 @@ func (f *File) Save() error {
 	if err := os.MkdirAll(Dir(), 0o700); err != nil {
 		return err
 	}
-	sort.Slice(f.Connections, func(i, j int) bool { return strings.ToLower(f.Connections[i].Name) < strings.ToLower(f.Connections[j].Name) })
+	sort.Slice(f.Connections, func(i, j int) bool {
+		return strings.ToLower(f.Connections[i].Name) < strings.ToLower(f.Connections[j].Name)
+	})
 	tmp := Path() + ".tmp"
 	w, err := os.OpenFile(tmp, os.O_CREATE|os.O_TRUNC|os.O_WRONLY, 0o600)
 	if err != nil {

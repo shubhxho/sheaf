@@ -99,8 +99,8 @@ func (r resultSource) rowCount() int {
 	return len(r.res.Rows)
 }
 func (r resultSource) cell(row, col int) (db.Value, cellMark) { return r.res.Rows[row][col], markNone }
-func (r resultSource) rowMark(int) cellMark                     { return markNone }
-func (r resultSource) rowLabel(row int) string                  { return itoa(int64(row + 1)) }
+func (r resultSource) rowMark(int) cellMark                   { return markNone }
+func (r resultSource) rowLabel(row int) string                { return itoa(int64(row + 1)) }
 
 func (p *sqlPane) src() resultSource { return resultSource{p.res} }
 
@@ -228,6 +228,13 @@ func (p *sqlPane) view(st *styles, d *db.DB, w, h int) string {
 		}
 		editor = strings.Join(out, "\n")
 	}
+	// Clamp every editor line before joining: JoinVertical pads to the widest
+	// line, and one long query line would otherwise ellipsise the whole pane.
+	el := strings.Split(editor, "\n")
+	for i := range el {
+		el[i] = fitANSI(el[i], w)
+	}
+	editor = strings.Join(el, "\n")
 	sepTitle := st.paneTitle
 	if !p.focusEditor {
 		sepTitle = st.paneTitleFocused
@@ -300,6 +307,9 @@ func (m *Model) sqlEditorKey(msg tea.KeyMsg) tea.Cmd {
 		return m.runSQL()
 	case "esc":
 		return p.focus(false)
+	case "ctrl+l":
+		p.editor.SetValue("")
+		return nil
 	case "ctrl+f":
 		return m.openHistory()
 	case "ctrl+p", "ctrl+n":
